@@ -1,0 +1,26 @@
+{
+  "id": "./",
+  "name": "Nhân Sinh Hán Ngữ · 人生汉语",
+  "short_name": "Nhân Sinh Hán Ngữ",
+  "description": "Ứng dụng nhập vai trực quan như người bản xứ & học tiếng Trung theo từng hoàn cảnh.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#C84B31",
+  "background_color": "#FAF8F4",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

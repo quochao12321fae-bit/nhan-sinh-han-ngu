@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'nshn-pwa-v8';
+const CACHE_VERSION = 'nshn-pwa-v9';
 const SHELL_ASSETS = [
   './',
   './index.html',

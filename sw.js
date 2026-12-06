@@ -1,15 +1,17 @@
-const CACHE_VERSION = 'nshn-pwa-v6';
+const CACHE_VERSION = 'nshn-pwa-v8';
 const SHELL_ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './icon-192.png',
-  './icon-512.png'
+  './icon-512.png',
 ];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_VERSION).then((cache) => cache.addAll(SHELL_ASSETS).catch(() => {}))
+    caches.open(CACHE_VERSION).then((cache) =>
+      Promise.allSettled(SHELL_ASSETS.map((url) => cache.add(url)))
+    )
   );
   self.skipWaiting();
 });
@@ -29,8 +31,12 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url);
 
-  // Never cache Gemini API calls
-  if (url.hostname === 'generativelanguage.googleapis.com') {
+  // Never cache Gemini / OpenRouter / Groq API calls
+  if (
+    url.hostname === 'generativelanguage.googleapis.com' ||
+    url.hostname === 'openrouter.ai' ||
+    url.hostname === 'api.groq.com'
+  ) {
     return;
   }
 
@@ -68,7 +74,15 @@ self.addEventListener('fetch', (event) => {
           })
           .catch(async () => {
             const cache = await caches.open(CACHE_VERSION);
-            return (await cache.match(request)) || (await cache.match('./index.html')) || (await cache.match('./'));
+            return (
+              (await cache.match(request)) ||
+              (await cache.match('./index.html')) ||
+              (await cache.match('./')) ||
+              new Response('Ứng dụng đang ngoại tuyến. Vui lòng kiểm tra kết nối mạng.', {
+                status: 503,
+                headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+              })
+            );
           })
       );
       return;
@@ -84,7 +98,7 @@ self.addEventListener('fetch', (event) => {
             }
             return fresh;
           })
-          .catch(() => cached);
+          .catch(() => cached || Response.error());
         return cached || fetchPromise;
       })
     );
